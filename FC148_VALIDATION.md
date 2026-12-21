@@ -1,0 +1,34 @@
+# GrowVest Financial Core 1.4.8 — PMS classification and manual upload stabilisation
+
+Baseline: user-supplied Dev.zip (application 0.34.35) overlaid with the latest FC1.4.7 hotfix (which includes FC1.4.6). This ZIP consolidates FC146, FC147 and FC148 changes for that baseline. It does not contain credentials, investor files, dependencies or the entire source.
+
+## What changed
+- Product is PMS; optional Product Subcategory: Equity PMS, Debt PMS, Hybrid PMS, Multi-Asset PMS. Management Model (optional): Discretionary, Non-discretionary, Advisory. Both are descriptive, never part of holding identity. Legacy subtype labels map to PMS; a nonstandard PMS strategy label is preserved where available.
+- Manual Excel retains all 13 existing columns, then appends Product Subcategory and Management Model. The official 15-column template includes dropdowns and instructions. Previous 13-column files, currency symbols in headings, and Purchase NAV / Rate alias are accepted. The screen downloads the included template for the standard enabled catalog; for a disabled product/mode configuration the generated workbook lists active choices in its instructions instead.
+- Matching is case/whitespace-normalized within the investor and uses provider, exact folio/account, and matching instrument code (if both known), otherwise exact investment name. Existing IDs are kept, including legacy PMS IDs. Unknown or conflicting identities are never fuzzy merged. Same fund with a different folio/provider remains separate. Same identity with conflicting product/source or multiple stored matches is rejected for review. The same stable matching guard applies to new reallocation destinations; normal withdrawal logic is unchanged.
+- Blank investment dates remain blank. The valuation date is chosen independently during upload. New undated holdings are opening registrations, not invented cash flows. An existing holding with changed cost/units is identified and must have a confirmed purchase/redemption recorded before valuation. A dated cumulative balance is not sufficient proof of an additional purchase.
+- Investor portfolio, product master, manual entry, upload preview, historical grouping and Excel export show PMS parent and available descriptive fields. Financial calculations and published report logic are unchanged; historical group classification uses current holding metadata.
+- Portfolio actions includes a separate Super Admin duplicate-correction preview. Select original and duplicate, review before/after values and valuation records, supply reason and type CORRECT. It retains original holding ID and goal allocations, relinks duplicate valuations and upload references, retains original uploaded files, removes only the redundant holding document and records an audit event. Duplicate value is not added to the original. It rejects differing financial evidence, conflicting classification/valuation, independently linked duplicate transactions, goals, SIPs or withdrawals, and existing monthly reports. Those cases require reviewed correction; it never silently edits published reports. No automated migration or production database mutation is performed by installing this ZIP.
+
+## Installation
+1. Back up source and test database; extract ZIP at the project root (the folder containing package.json). Accept replacement of listed files.
+2. From the project root run:
+   - `node --test scripts/qa/fc*.test.mjs`
+   - `node --experimental-vm-modules scripts/qa/fc148-service-fixture.mjs`
+   - `npm run build`
+3. Deploy to staging first. No new package, Firestore collection or index/rule deployment is required. Existing storage setup and prior FC147 security/UAT prerequisites apply.
+4. Download the updated Excel from Statement Upload or use public/templates/GrowVest_Manual_Investment_Template_FC148.xlsx.
+
+## Results in this environment
+- 176/176 Financial Core unit tests passed (160 previous + 16 new).
+- Additional in-memory service fixture passed: uses actual Financial Core service with mocked transaction storage; validates preview, confirmation, legacy ID retention, exact operation replay, new folio, capital change and duplicate blocking.
+- Actual original and converted Vivek workbooks parsed successfully using extracted cell values: four holdings, INR 85,000 total cost and INR 89,315.74 value in each. Original legacy PMS labels normalized to the approved hierarchy and all four converted rows matched the simulated legacy IDs. No actual investor IDs or sensitive workbooks are included.
+- Suraj test pack parsed successfully: baseline 3 holdings; new dated fund +1; new undated fund +1; additional investment matched existing holding and flagged for confirmed cash flow; same fund/new folio identified as +1; exact duplicate file has the same six holdings. The latter two files contain the earlier capital change, so first confirm that change before sequential upload. Mock confirms repeated operation handling.
+- Workbook exported/reopened, 15 headers, four validation dropdowns, freeze header, formula checks, worksheet order and style checks passed.
+- Changed API/service and pure modules passed Node syntax checks. Production Next.js build attempted, blocked because dependencies/Next.js are not installed in the available environment (next: not found). Browser, real Firestore transaction semantics, live upload/storage and published monthly report generation require staging UAT. No production changes made.
+
+## Staging UAT
+1. Test an investor with existing Equity PMS legacy holding IDs. Upload older 13-column file then latest PMS parent/subcategory file with identical investor/provider/folio and newer actual valuation date. Check no new holding ID and no change to invested amount absent confirmed transactions.
+2. Upload the Suraj baseline. For each test use actual source valuation date; verify one new dated fund, one new undated fund, then existing holding capital change (record actual confirmed Add Funds via existing workflow before retry), one new folio, then identical final workbook with same date (duplicate). Confirm history and portfolio totals.
+3. Seed a deliberate duplicate of a value-only or unit-based holding with equal cost/units and nonconflicting valuation history. As Super Admin preview correcting the redundant ID; verify latest value, all dated records, original uploads, original goals and resulting historical totals. Verify ordinary admin is denied, and linked or published-report cases block.
+4. Verify daily Fundbazaar updates, original file download and upload history, product/subcategory historical exports, withdrawal/reallocation, investor and overall valuation, and monthly wealth review. An unknown investment date does not create an invented transaction. Monthly reporting can flag missing opening evidence or cash-flow data for review; supply actual dates only when available.

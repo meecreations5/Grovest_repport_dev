@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {parseTables} from '../../src/lib/financial-core/import.mjs';
+import {classifyUpload} from '../../src/lib/financial-core/operations.mjs';
+import {buildInvestorView} from '../../src/lib/financial-core/investor-view.mjs';
+const start='2026-12-10';
+const headers=['Client','Scheme','ISIN','Folio No','NAV Date','Tran Date','Tran Type','Pur Amt','Pur NAV','Units','Curr NAV','Curr Amt'];
+const data=[headers,['Person','Fund','ISIN','0001','09 Dec 26','23 Jan 2026','eSIP',100,10,10,11,110],['Person','Fund','ISIN','0001','09 Dec 26','25 Feb 2026','eSIP',100,10,10,11,110]];
+const row=parseTables([data],'fundbazaar',null,{PERSON:'i'})[0];
+test('consolidated holding preserves two dated source entries',()=>{assert.equal(row.cost,200);assert.equal(row.entries.length,2);assert.deepEqual(row.entries[0],{date:'2026-01-23',type:'eSIP',amount:100,purchaseNav:10,units:10});});
+test('existing opening holding can be enriched by same statement without adding cash movement',()=>{const old=classifyUpload(null,{...row,entries:undefined},start).position;const result=classifyUpload(old,row,start);assert.equal(result.kind,'valuation');assert.equal(result.position.openingDate,start);assert.equal(result.position.entries.length,2);assert.equal(result.position.cost,200);});
+test('capital changes still require verified cash movement',()=>assert.throws(()=>classifyUpload({...row,openingDate:start},{...row,date:start,cost:300,units:30,value:330},start),/confirmed transaction/));
+test('manual calculates missing units and value and preserves investment date',()=>{const t=[['Investor Name','Investment Type','Product / Investment Name','Provider / Platform','Folio / Account / Policy No.','Investment Mode','Investment Date','Invested Amount','Investment NAV','Units / Quantity','Current NAV / Rate','Current Value'],['Person','PMS','Fund','Provider','001','Lump Sum','2026-01-23',1000,100,'',110,'']];const [p]=parseTables([t],'manual',start,{PERSON:'i'});assert.equal(p.units,10);assert.equal(p.value,1100);assert.equal(p.entries[0].date,'2026-01-23');});
+test('admin holding view exposes source history, folio and active SIP without changing allocations',()=>{const v=buildInvestorView([row],[],false,[{investmentId:row.id,investorId:'i',allocations:[{goalId:'g',goalName:'Home',percentage:50}]}],[{investmentId:row.id,investorId:'i',status:'active',amount:100}],[{id:'g',name:'Home'}]);assert.equal(v.positions[0].entries.length,2);assert.equal(v.positions[0].account,'0001');assert.equal(v.positions[0].monthlySip,100);assert.equal(v.goalTotals.find(g=>g.goalId==='g').currentValue,110);});

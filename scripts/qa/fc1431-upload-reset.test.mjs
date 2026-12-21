@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {position} from '../../src/lib/financial-core/engine.mjs';
+import {classifyUpload} from '../../src/lib/financial-core/operations.mjs';
+import {planNewHoldingPurchases} from '../../src/lib/financial-core/purchase-intelligence.mjs';
+import {resetSelection,withdrawalDependencies,resetFingerprint,resetEpochId} from '../../src/lib/financial-core/reset.mjs';
+const start='2026-12-10';
+const base=position({investorId:'i',source:'manual',product:'Mutual Fund',name:'Test',provider:'Provider',account:'a',mode:'SIP',date:'2026-12-11',cost:100,value:120,units:10,nav:12,entries:[{date:'2026-12-10',type:'SIP',amount:100,purchaseNav:10,units:10}]});
+test('later manual opening registers on source valuation date',()=>assert.equal(classifyUpload(null,base,start).position.openingDate,base.date));
+test('fully evidenced dated new purchase is distinguished from opening',()=>{const r=planNewHoldingPurchases(base,start);assert.equal(r.transactions[0].amount,100);assert.equal(r.transactions[0].date,start);});
+test('old lots do not become new contributions',()=>assert.equal(planNewHoldingPurchases({...base,entries:[{...base.entries[0],date:'2026-12-08'}]},start),null));
+test('switch and SIP reversal cannot become fresh contributions',()=>{for(const type of ['Switch In','SIP reversal'])assert.equal(planNewHoldingPurchases({...base,entries:[{...base.entries[0],type}]},start),null);});
+test('incomplete lots cannot become fresh contributions',()=>assert.equal(planNewHoldingPurchases({...base,cost:200},start),null));
+const holdings=[{id:'a',source:'manual'},{id:'b',source:'fundbazaar'}];
+test('reset selection is scoped to supplied investor holdings',()=>{assert.deepEqual([...resetSelection(holdings,'manual')],['a']);assert.deepEqual([...resetSelection(holdings,'all')],['a','b']);assert.throws(()=>resetSelection(holdings,'investment','other'));});
+test('withdrawal dependencies include destination holdings',()=>assert.deepEqual(withdrawalDependencies({lines:[{investmentId:'a'}],targets:[{investmentId:'b'}]}),['a','b']));
+test('reset preview fingerprint detects changes and ignores document order',()=>{const doc=(path,value)=>({ref:{path},data:()=>({value})});assert.equal(resetFingerprint([doc('a',1),doc('b',2)]),resetFingerprint([doc('b',2),doc('a',1)]));assert.notEqual(resetFingerprint([doc('a',1)]),resetFingerprint([doc('a',2)]));});
+test('reset epochs are investor-specific',()=>assert.notEqual(resetEpochId('a'),resetEpochId('b')));

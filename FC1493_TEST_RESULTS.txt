@@ -1,0 +1,23 @@
+GrowVest Financial Core 1.4.9.3 — local test results
+Node Financial Core regression: 253 passed, 0 failed, 0 skipped (226 existing + 27 added).
+Command: node --test scripts/qa/fc*.test.mjs
+
+Additional actual service/API fixtures with mock Firestore/storage:
+PASS fc148-service-fixture.mjs
+PASS fc149-service-fixture.mjs
+PASS fc1491-service-fixture.mjs
+PASS fc1492-api-fixture.mjs
+PASS fc1493-api-fixture.mjs
+Run each with node --experimental-vm-modules scripts/qa/<file>.
+Fixtures include actual Fundbazaar HTML parser; binary workbook reader is mocked.
+Pure modules and API/service JavaScript syntax checks passed.
+
+Source worksheet checks (cached Excel cell values, no real investor files included):
+Kshitij Dolas original: 4 blocking possible swapped units/NAV errors.
+Kshitij Dolas corrected: 0 blocking errors, 0 warnings.
+Bhagyashree Nikhil Dalvi original: 3 possible decimal-scale warnings.
+Bhagyashree Nikhil Dalvi corrected: 0 blocking errors, 0 warnings.
+No live portfolio was modified.
+
+npm run build attempted: unavailable because Next.js is not installed in this source workspace (next: not found).
+Pending: installed-dependency production build, real SheetJS binary-workbook parser integration, browser and Firebase staging UAT.

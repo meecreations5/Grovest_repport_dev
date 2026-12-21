@@ -1,0 +1,10 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {matchInvestors} from '../../src/lib/financial-core/matching.mjs';
+import {parseTables} from '../../src/lib/financial-core/import.mjs';
+const directory=[{id:'a',name:' Example Investor '},{id:'b',name:'Same Name'},{id:'c',name:'same name'}];
+test('exact unique name matches',()=>assert.equal(matchInvestors(['EXAMPLE INVESTOR'],directory).mapping['EXAMPLE INVESTOR'],'a'));
+test('ambiguous names never auto matched',()=>assert.deepEqual(matchInvestors(['SAME NAME'],directory).matches,[{name:'SAME NAME',investorId:'',ambiguous:true}]));
+test('unknown names require selection',()=>assert.equal(matchInvestors(['OTHER'],directory).matches[0].investorId,''));
+test('manual selection resolves ambiguity',()=>assert.equal(matchInvestors(['SAME NAME'],directory,{'SAME NAME':'c'}).mapping['SAME NAME'],'c'));
+test('invalid selection does not silently fall back',()=>assert.equal(matchInvestors(['EXAMPLE INVESTOR'],directory,{'EXAMPLE INVESTOR':'missing'}).matches[0].investorId,''));
+test('discover manual names without mapping, with required valuation date',()=>{const t=[['Investor Name','Investment Type','Product / Investment Name','Provider / Platform','Folio / Account / Policy No.','Investment Mode','Invested Amount','Units / Quantity','Current NAV / Rate','Current Value'],['Example Investor','PMS','Example','Provider','A1','Lump Sum',1000,10,120,1200],['Example Investor','PMS','Example','Provider','A2','Lump Sum',1000,10,120,1200]];assert.deepEqual(parseTables([t],'manual','2026-12-10',{},true),['EXAMPLE INVESTOR']);});

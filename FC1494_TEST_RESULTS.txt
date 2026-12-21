@@ -1,0 +1,11 @@
+GrowVest Financial Core 1.4.9.4 — local validation
+PASS node --test scripts/qa/fc*.test.mjs: 261 tests, 0 failed, 0 skipped.
+PASS 8 new tests: original values retained, date filters, evidence exclusions, valid dates, no synthetic bridging, carried/incomplete segments, flat/zero/negative scale, Indian axis and date labels.
+PASS FC148 service mock fixture.
+PASS FC149 service mock fixture.
+PASS FC1491 service mock fixture.
+PASS FC1492 API/service mock fixture.
+PASS FC1493 API/service mock fixture.
+PASS Syntax: all 21 Financial Core JSX components parsed using available Babel parser.
+PASS Prior financial/API/engine files byte-identical to FC1493 (see archive verification).
+npm run build attempted: next not found. Full installed application build, browser visual testing and live Firebase UAT pending.

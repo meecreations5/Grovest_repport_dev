@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {recoverRedemption} from '../../src/lib/financial-core/withdrawal.mjs';
+const holding={id:'h',investorId:'i',date:'2026-12-11',value:60,cost:60,units:6};
+const plan={investorId:'i',destination:'external',status:'approved',amount:80,externalAmount:80,consentDate:'2026-12-10',executedAmount:0,transactionIds:[],lines:[{investmentId:'h',amount:80,executedAmount:0,redemptionType:'partial'}]};
+const tr={investmentId:'h',investorId:'i',type:'redemption',amount:40,date:'2026-12-11',externalRef:'provider-1',costDelta:40,units:4};
+const run=(p=plan,t=tr,h=holding,raw=tr)=>recoverRedemption(p,t,'t',h,raw,'p');
+test('exact provider reference recovers partial redemption without modifying holding',()=>{const snapshot=structuredClone(holding);const result=run();assert.equal(result.plan.executedAmount,40);assert.equal(result.plan.status,'partially_executed');assert.deepEqual(holding,snapshot);assert.deepEqual(result.plan.transactionIds,['t']);});
+test('matching repeat is idempotent',()=>{const p=run().plan;assert.equal(run(p,{...tr,withdrawalPlanId:'p'}).duplicate,true);});
+test('different plan cannot claim same reference',()=>assert.throws(()=>run(plan,{...tr,withdrawalPlanId:'other'})));
+test('wrong amount, date, provider reference or investor rejected',()=>{for(const raw of [{...tr,amount:41},{...tr,date:'2026-12-10'},{...tr,externalRef:'wrong'}])assert.throws(()=>run(plan,tr,holding,raw));assert.throws(()=>run(plan,{...tr,investorId:'other'}));});
+test('internal reallocation never linked as external',()=>assert.throws(()=>run(plan,{...tr,cashFlow:'reallocation'})));
+test('investor consent still required',()=>assert.throws(()=>run({...plan,status:'requested'})));
+const full={...plan,amount:100,externalAmount:100,lines:[{investmentId:'h',amount:100,executedAmount:0,redemptionType:'full',approvedCost:80,approvedUnits:10}]};
+const fullTr={...tr,amount:110,costDelta:80,units:10};
+const zero={...holding,value:0,cost:0,units:0};
+test('recorded full redemption accepts actual proceeds with zero remaining holding and matching approved cost/units',()=>{const r=run(full,fullTr,zero,fullTr);assert.equal(r.plan.status,'completed');assert.equal(r.plan.amount,110);assert.equal(r.plan.externalAmount,110);});
+test('full redemption with incomplete evidence fails safely',()=>{for(const h of [holding,{...zero,date:'2026-12-12'}])assert.throws(()=>run(full,fullTr,h,fullTr));assert.throws(()=>run(full,{...fullTr,costDelta:79},zero,fullTr));});

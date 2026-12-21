@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {position} from '../../src/lib/financial-core/engine.mjs';import {planConfirmedAdditions} from '../../src/lib/financial-core/purchase-intelligence.mjs';
+const oldEntry={date:'2026-11-10',type:'eSIP',amount:100,purchaseNav:10,units:10};const newEntry={date:'2026-12-12',type:'eSIP',amount:100,purchaseNav:10,units:10};const old=position({investorId:'i',source:'fundbazaar',product:'Mutual Fund',name:'Fund',provider:'Fundbazaar',account:'1',mode:'SIP',date:'2026-12-09',cost:100,value:100,units:10,nav:10,entries:[oldEntry]});const next={...old,date:'2026-12-13',cost:200,value:220,units:20,nav:11,entries:[oldEntry,newEntry]};const start='2026-12-10';
+test('append-only confirmed SIP yields dated transaction',()=>{const p=planConfirmedAdditions(old,next,start);assert.equal(p.transactions.length,1);assert.equal(p.transactions[0].date,newEntry.date);assert.equal(p.transactions[0].amount,100);assert.equal(p.position.value,220);});
+test('repeat upload produces no cash movement',()=>assert.equal(planConfirmedAdditions(next,next,start),null));
+test('missing old purchase blocks inference',()=>assert.equal(planConfirmedAdditions(old,{...next,entries:[newEntry]},start),null));
+test('capital difference alone blocks inference',()=>assert.equal(planConfirmedAdditions(old,{...next,entries:[oldEntry]},start),null));
+test('precommencement addition blocks inference',()=>assert.equal(planConfirmedAdditions(old,{...next,entries:[oldEntry,{...newEntry,date:'2026-12-09'}]},start),null));
+test('redemption cannot be inferred',()=>assert.equal(planConfirmedAdditions(next,old,start),null));
+test('unknown type blocks inference',()=>assert.equal(planConfirmedAdditions(old,{...next,entries:[oldEntry,{...newEntry,type:'Switch In'}]},start),null));

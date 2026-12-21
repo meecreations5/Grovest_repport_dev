@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {chartRows,chartScale,chartSegments,recordedPoint,chartDate,chartAxis} from '../../src/lib/financial-core/valuation-chart.mjs';
+const p=(date,cost,value,extra={})=>({date,cost,value,...extra});
+test('recorded rows retain exact financial data and order source inputs immutably',()=>{const rows=[p('2026-12-12',405600,421800),p('2026-12-11',405600,418400)];const old=JSON.stringify(rows);assert.deepEqual(chartRows(rows),[rows[1],rows[0]]);assert.equal(JSON.stringify(rows),old);});
+test('date filters end at latest evidence, never at a synthetic date',()=>{const rows=[p('2026-10-01',1,2),p('2026-12-01',1,2),p('2026-12-31',2,3),p('2027-01-01',0,0,{hasEvidence:false})];assert.deepEqual(chartRows(rows,'month').map(x=>x.date),['2026-12-31']);assert.equal(chartRows(rows,'all').length,4);});
+test('no-evidence zeros cannot become recorded financial points',()=>{assert.equal(recordedPoint(p('2026-12-01',0,0,{hasEvidence:false})),false);assert.equal(recordedPoint(p('2026-12-01',0,0)),true);assert.equal(recordedPoint(p('2026-12-01',null,100)),false);});
+test('invalid dates excluded without fabricating dates',()=>{assert.deepEqual(chartRows([p('2026-02-30',5,10),p('2026-02-28',5,10)]).map(x=>x.date),['2026-02-28']);});
+test('segments never bridge explicit missing evidence',()=>{const a=p('2026-12-01',2,3),b=p('2026-12-02',0,0,{hasEvidence:false}),c=p('2026-12-03',2,5);assert.deepEqual(chartSegments([a,b,c]),[]);});
+test('carried and incomplete evidence distinguish dashed segments',()=>{const a=p('2026-12-01',2,3),b=p('2026-12-02',2,3,{carried:1}),c=p('2026-12-03',3,5,{missing:1});assert.deepEqual(chartSegments([a,b,c]).map(x=>x.qualified),[true,true]);assert.equal(chartSegments([a,{...a,date:'2026-12-02'}])[0].qualified,false);});
+test('axis covers both series and stays finite for flat or zero-valued plots',()=>{for(const rows of [[p('2026-12-01',405600,421800)],[p('2026-12-01',0,0)],[p('2026-12-01',7,7)],[p('2026-12-01',-100,1)],[]]){const scale=chartScale(rows);assert.ok(scale.max>scale.min);assert.ok(scale.ticks.length>=2&&scale.ticks.length<=10);for(const v of rows){assert.ok(scale.min<=v.cost&&scale.max>=v.cost);assert.ok(scale.min<=v.value&&scale.max>=v.value);}}});
+test('Indian chart axis and readable dates',()=>{assert.equal(chartAxis(400000),'₹4L');assert.equal(chartAxis(15000000),'₹1.5Cr');assert.equal(chartDate('2026-12-12'),'12 Dec 2026');assert.notEqual(chartAxis(10000001,1),chartAxis(10000002,1));});

@@ -1,0 +1,30 @@
+GROWVEST FINANCIAL CORE 1.4.9 — VALIDATION
+196 / 196 Financial Core automated unit tests passed:
+- 176 retained FC148 tests; 20 additional FC149 cases
+- amount / units / full direct redemptions, cost evidence, PMS value-only
+- consent, active investor matching, same-date actual NAV, plan reservation
+- cash flow history, 1900/1904 dates, source date vs valuation date, blank dates,
+  ISO date cells and safeguards against silent prior transaction date changes
+
+PASS FC148 actual service / mocked storage regression fixture.
+PASS FC149 actual service / mocked storage fixture:
+- no-write preview; stale preview and conflicting reference rejected
+- missing consent, cross investor, approved plan conflict blocked
+- atomic movement, completed direct withdrawal plan, valuation and audit
+- exact retry does not deduct twice; goal allocations remain
+- full and partial redemptions linked correctly; matching subsequent valuation
+  does not create a second deduction
+PASS Calendar test suite (7 cases each): UTC, Asia/Kolkata,
+America/New_York, Pacific/Auckland.
+PASS Raw XML adapter using both actual synthetic Suraj Excel fixtures:
+deliberately shifted reader date replaced by original ISO calendar date;
+manual date 2026-12-14; Fundbazaar dates 2026-12-11 and 2026-12-14.
+PASS Changed pure modules and server service Node syntax validation.
+
+NOT VERIFIED: Production Next.js build (next package unavailable), actual
+SheetJS package execution (xlsx package unavailable), live Firebase,
+browser UI and published monthly reports. npm ci --offline failed because
+required scheduler package is uncached. See FC149_VALIDATION.md for
+installed-environment commands and staging acceptance checks.
+Actual Excel integration script and two synthetic fixtures included.
+No live database edits, no automatic historical correction, no trading orders.

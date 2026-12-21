@@ -1,0 +1,51 @@
+'use client';
+import {useState} from 'react';
+import {ChevronRight,Plus,RefreshCw} from 'lucide-react';
+import Card from '@/components/ui/Card';
+import Button from '@/components/ui/Button';
+import {inputClassName} from '@/components/ui/Field';
+import Link from 'next/link';
+import FinancialManagement from './FinancialManagement';
+import InvestmentDrawer from './InvestmentDrawer';
+import WealthProgress from './WealthProgress';
+import HoldingHistory from './HoldingHistory';
+import PortfolioReset from './PortfolioReset';
+const inr=n=>Number(n).toLocaleString('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2,minimumFractionDigits:2});
+const fmtDate=s=>s?new Date(s+'T00:00:00Z').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}):'—';
+const tone=n=>n<0?'text-red-600':n>0?'text-emerald-700':'';
+export default function AdminInvestmentPortfolio({investorId,positions=[],pendingReinvestment=0,loaded,error,canEdit,canReset,onRefresh,refreshRevision=0}){
+ const [operation,O]=useState(null),[expanded,X]=useState('');
+ const [search,S]=useState(''),[source,F]=useState(''),[allocation,A]=useState(''),[product,P]=useState(''),[mode,M]=useState(''),[goalFilter,GF]=useState('');
+ const products=[...new Set(positions.map(p=>p.productType).filter(Boolean))].sort(),modes=[...new Set(positions.map(p=>p.investmentMode).filter(Boolean))].sort();
+ const goalOptions=[...new Map(positions.flatMap(p=>(p.goalAllocations||[]).filter(a=>a.goalId).map(a=>[a.goalId,a.goalName])))];
+ const value=positions.reduce((n,p)=>n+Number(p.currentValue),0);
+ const shown=positions.filter(p=>(!source||p.source===source)&&(!product||p.productType===product)&&(!mode||p.investmentMode===mode)&&(!goalFilter||(goalFilter==='general'?!p.goalAllocations?.length||p.goalAllocations.some(a=>!a.goalId):p.goalAllocations?.some(a=>a.goalId===goalFilter)))&&[p.instrumentName,p.productType,p.productSubcategory,p.managementModel,p.investmentMode,p.account,p.provider].join(' ').toLowerCase().includes(search.toLowerCase()));
+ return <section className="gv-financial-workspace grid min-w-0 gap-3">
+ {canEdit&&operation&&<InvestmentDrawer key={operation.action+operation.id} investorId={investorId} operation={operation} onClose={()=>O(null)} onSaved={onRefresh}/>}
+ {error?<p role="alert" className="text-red-600">{error}</p>:!loaded?<p>Loading investments…</p>:<>
+ {pendingReinvestment>0&&<p className="gv-card-flat p-3 text-sm"><strong>Managed wealth: {inr(value+pendingReinvestment)}</strong> · Includes {inr(pendingReinvestment)} confirmed cash awaiting reinvestment. Excluded from holding returns and goal corpus.</p>}
+ {canEdit&&<WealthProgress investorId={investorId} positions={positions} refreshRevision={refreshRevision}/>}
+ <Card className="grid min-w-0 gap-3 p-3 sm:p-4">
+  <div className="flex flex-wrap items-start justify-between gap-2"><div><h2 className="font-heading text-xl font-bold">Investment holdings</h2><p className="text-xs text-[var(--gv-muted)]">Fund-level information and confirmed transaction history</p></div>
+   <div className="flex flex-wrap items-center gap-2"><input aria-label="Search investments" placeholder="Search holdings" className={inputClassName+" !min-h-9 !w-auto max-w-full"} value={search} onChange={e=>S(e.target.value)}/>
+    <select aria-label="Filter product" className={inputClassName+" !min-h-9 !w-auto max-w-full"} value={product} onChange={e=>P(e.target.value)}><option value="">All products</option>{products.map(v=><option key={v}>{v}</option>)}</select>
+    {canEdit&&<Button type="button" size="sm" onClick={()=>O({action:'add',id:''})}><Plus size={15}/> Add investment</Button>}
+   </div>
+  </div>
+  <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-xs text-[var(--gv-muted)]">{shown.length} of {positions.length} holdings</p><div className="flex flex-wrap items-center gap-2"><Button variant="quiet" size="sm" onClick={onRefresh}><RefreshCw size={14}/> Refresh</Button>{canEdit&&<Link className="text-xs font-semibold text-[var(--gv-blue)] hover:underline" href="/portfolio/administration">Investment Management</Link>}<Link className="text-xs font-semibold text-[var(--gv-blue)] hover:underline" href="/data-imports">Financial Data Centre</Link></div></div>
+  <details className="min-w-0"><summary className="cursor-pointer text-xs font-semibold text-[var(--gv-muted)]">More filters{[source,mode,goalFilter].filter(Boolean).length?' ('+[source,mode,goalFilter].filter(Boolean).length+')':''}</summary><div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-4"><select aria-label="Filter source" className={inputClassName} value={source} onChange={e=>F(e.target.value)}><option value="">All sources</option><option value="fundbazaar">Fundbazaar</option><option value="manual">Manual</option></select><select aria-label="Filter investment mode" className={inputClassName} value={mode} onChange={e=>M(e.target.value)}><option value="">All modes</option>{modes.map(v=><option key={v}>{v}</option>)}</select><select aria-label="Filter Bucket List" className={inputClassName} value={goalFilter} onChange={e=>GF(e.target.value)}><option value="">All Bucket List goals</option><option value="general">General Wealth</option>{goalOptions.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select><Button variant="quiet" onClick={()=>{S('');F('');P('');M('');GF('');}}>Clear filters</Button></div></details>
+  {!shown.length?<p className="p-3 text-sm text-[var(--gv-muted)]">{positions.length?'No matching investments.':'No investments registered. Upload portfolio data to get started.'}</p>:<div className="gv-holding-list min-w-0 rounded-lg border border-[var(--gv-border)]">
+   <div className="gv-holding-grid gv-holding-head bg-[var(--gv-surface-subtle)] text-xs font-semibold text-[var(--gv-muted)]"><span>Investment / Product</span><span>Invested balance</span><span>Current value</span><span>Absolute return</span><span>Valuation date</span><span>Actions</span></div>
+   {shown.map(p=>{const g=Number(p.currentValue)-Number(p.totalInvested);return <div key={p.id} className="border-t border-[var(--gv-border)]">
+    <div className="gv-holding-grid text-sm"><div className="min-w-0"><p className="break-words font-semibold">{p.instrumentName}</p><p className="break-words text-xs text-[var(--gv-muted)]">{[p.productType,p.productSubcategory,p.managementModel,p.investmentMode,p.source==='fundbazaar'?'Fundbazaar':'Manual',p.account].filter(Boolean).join(' · ')}</p></div>
+    <div><span className="gv-holding-mobile-label">Invested balance</span><span className="tabular-nums">{inr(p.totalInvested)}</span></div><div><span className="gv-holding-mobile-label">Current value</span><span className="tabular-nums">{inr(p.currentValue)}</span></div><div><span className="gv-holding-mobile-label">Absolute return</span><span className={'font-semibold tabular-nums '+tone(g)}>{p.totalInvested>0?(g/p.totalInvested*100).toFixed(2)+'%':'—'}</span></div><div><span className="gv-holding-mobile-label">Valuation date</span><span className="text-xs">{fmtDate(p.valuationDate)}</span></div>
+    <div className="flex flex-wrap items-center gap-1.5">{canEdit&&p.source==='manual'&&<><Button type="button" variant="secondary" size="sm" onClick={()=>O({action:'funds',id:p.id})}>Add Funds</Button><Button type="button" variant="secondary" size="sm" onClick={()=>O({action:'valuation',id:p.id})}>Update Value</Button></>}<Button type="button" variant="quiet" size="sm" aria-expanded={expanded===p.id} onClick={()=>{X(expanded===p.id?'':p.id);A('');}}><ChevronRight size={14}/>{expanded===p.id?'Hide details':canEdit?'History':'Details'}</Button></div>
+    </div>
+    {expanded===p.id&&<div className="border-t border-[var(--gv-border)]"><div className="grid gap-3 p-3 sm:p-4"><div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">{[['Invested',inr(p.totalInvested)],['Units',p.units??'—'],['NAV',p.nav==null?'—':Number(p.nav).toFixed(4)],['Valuation date',fmtDate(p.valuationDate)]].map(([k,v])=><div key={k}><p className="text-xs text-slate-500">{k}</p><p className="font-medium tabular-nums">{v}</p></div>)}</div><div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--gv-border)] pt-3"><div><p className="text-xs text-slate-500">Bucket List allocation</p><p className="text-sm">{(p.goalAllocations||[]).map(a=>`${a.goalName} (${a.percentage}%)`).join(' · ')||'General Wealth (100%)'}</p></div>{canEdit&&<Button type="button" variant="secondary" size="sm" onClick={()=>A(allocation===p.id?'':p.id)}>{allocation===p.id?'Close allocation':'Manage allocation'}</Button>}</div>{allocation===p.id&&canEdit&&<FinancialManagement key={p.id} workspace="allocation" investorId={investorId} initialHolding={p.id} onSaved={()=>{onRefresh();A('');}}/>}<details className="border-t border-[var(--gv-border)] pt-3"><summary className="cursor-pointer text-sm font-semibold">Available investment entries ({p.entries?.length||0})</summary><p className="mt-2 text-xs text-slate-500">Source holding entries, not a complete lifetime cash-flow statement.</p>{p.entries?.length?<div className="gv-financial-table overflow-x-auto mt-2"><table className="w-full text-sm text-left"><thead><tr>{['Purchase date','Type','Amount','Purchase NAV','Units'].map(k=><th key={k} className="p-2">{k}</th>)}</tr></thead><tbody>{[...p.entries].sort((a,b)=>a.date.localeCompare(b.date)).map((e,i)=><tr key={i} className="border-t border-[var(--gv-border)]"><td className="p-2">{fmtDate(e.date)}</td><td className="p-2">{e.type}</td><td className="p-2">{inr(e.amount)}</td><td className="p-2">{e.purchaseNav??'—'}</td><td className="p-2">{e.units??'—'}</td></tr>)}</tbody></table></div>:<p className="mt-2 text-sm">No dated source entries available. Re-upload the matching statement to enrich the holding.</p>}</details>{canEdit&&<HoldingHistory investorId={investorId} investmentId={p.id} autoOpen/>}</div></div>}
+   </div>;})}
+  </div>}
+ </Card>
+ </>}
+ {canReset&&<details className="gv-card-flat p-3"><summary className="cursor-pointer text-sm font-semibold text-[var(--gv-muted)]">Portfolio administration & reset</summary><div className="pt-3"><PortfolioReset investorId={investorId} positions={positions} onSaved={onRefresh}/></div></details>}
+ </section>;
+}

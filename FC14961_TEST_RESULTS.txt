@@ -1,0 +1,8 @@
+GrowVest FC14961 local QA
+PASS node --test scripts/qa/fc*.test.mjs: 294 passed, 0 failed, 0 skipped (17 new tests).
+PASS all six service/API fixtures: fc148-service-fixture, fc149-service-fixture (including atomic direct withdrawals), fc1491-service-fixture, fc1492-api-fixture, fc1493-api-fixture (extended FC14961 cases), fc1495-wealth-api-fixture.
+PASS extended upload API fixture: read-only explicit date suggestion, wrong date/hash confirmation rejected, proper confirmation archived exactly once, duplicate replay, manual override, no date/unclear date, mapping and validation errors, Fundbazaar unchanged, administrator-only.
+PASS updated JSX fixture fc1496-ui-fixture.mjs: original profile, summary cards, navigation, role controls, manual actions, holding history, daily tabs and queue preservation; pending investor drawer/portfolio link, preview and saved counts, suggested date handling, explicit confirmation of matching date, failed preview retains suggestion, manual edit invalidates preview, one as-of historical chart and table-only strict coverage filter.
+PASS syntax/JSX parsing of changed route and UI components; all previous Financial Core calculation, persistence, withdrawal, historical aggregation and template files byte-identical to FC1496 except optional date reader metadata and upload preview branch. 
+PASS cumulative archive integrity and manifest comparison.
+NOT RUN full Next.js production build (npm run build attempted; next not found). Actual XLSX library unavailable; mock workbook/calendar and HTML fixtures exercised. Real browser, deployment, live UAT pending. No live investor data modified.

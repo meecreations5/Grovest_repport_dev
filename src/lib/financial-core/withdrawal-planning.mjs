@@ -1,0 +1,24 @@
+const money=n=>Math.round(n*100)/100;
+const text=v=>String(v??'').trim();
+function number(v,label){const s=text(v).replace(/,/g,'');if(!/^\d+(\.\d+)?$/.test(s)||!Number.isFinite(Number(s))||Number(s)>1e12)throw Error('Invalid '+label);return Number(s);}
+export const DEFAULT_PURPOSES=['Personal Requirement','Bucket List Fulfilment','Emergency Requirement','Fund Switching','Portfolio Reallocation','Portfolio Rebalancing','Profit Booking','Risk Management','Product Switching','Regular Income','Investment Closure','Other'].map((label,i)=>({id:'purpose-'+(i+1),label,enabled:true}));
+export function validatePurposes(raw=DEFAULT_PURPOSES){
+ if(!Array.isArray(raw)||!raw.length||raw.length>100)throw Error('Enter 1 to 100 withdrawal purposes');
+ const seen=new Set(),labels=new Set();const list=raw.map(x=>{const id=text(x?.id),label=text(x?.label);if(!/^[a-zA-Z0-9_-]{1,80}$/.test(id)||!label||label.length>100||typeof x.enabled!=='boolean'||seen.has(id)||labels.has(label.toLowerCase()))throw Error('Invalid or duplicate withdrawal purpose');seen.add(id);labels.add(label.toLowerCase());return {id,label,enabled:x.enabled};});
+ if(!list.some(x=>x.enabled))throw Error('Enable at least one withdrawal purpose');return list;
+}
+export function planningDetails(raw,holdings,goals,purposes,total){
+ const purpose=purposes.find(p=>p.id===raw.purposeId&&p.enabled);if(!purpose)throw Error('Select an enabled withdrawal purpose');
+ const destination=raw.destination;if(!['external','internal','mixed'].includes(destination))throw Error('Select destination of funds');
+ const remarks=text(raw.remarks);if(remarks.length>1000||((purpose.id==='purpose-12')&&!remarks))throw Error('Enter purpose remarks (maximum 1000 characters)');
+ const goalId=text(raw.goalId);if(goalId&&!goals.some(g=>g.id===goalId))throw Error('Select a Bucket List goal owned by this investor');if(purpose.id==='purpose-2'&&!goalId)throw Error('Select the goal being fulfilled');
+ const externalAmount=destination==='external'?total:destination==='internal'?0:money(number(raw.externalAmount,'external withdrawal estimate'));
+ if(destination==='mixed'&&(externalAmount<=0||externalAmount>=total))throw Error('Enter an external amount between zero and the total');
+ const reinvestmentAmount=money(total-externalAmount);const targets=raw.targets||[];if(!Array.isArray(targets)||targets.length>20)throw Error('Select up to 20 reinvestment destinations');
+ if(destination==='external'&&targets.length)throw Error('External withdrawal cannot have reinvestment destinations');
+ const seen=new Set();const destinations=targets.map(t=>{const kind=t.kind;if(!['existing','new','later'].includes(kind))throw Error('Invalid destination');const investmentId=text(t.investmentId);const holding=holdings.find(h=>h.id===investmentId&&h.investorId===raw.investorId);const name=kind==='existing'?holding?.name:kind==='later'?'To be decided':text(t.name);if(!name||name.length>250||kind==='existing'&&raw.lines.some(l=>l.investmentId===investmentId))throw Error('Select a different existing destination holding or enter a new investment name');const identity=kind==='existing'?investmentId:kind+':'+name.toLowerCase();if(seen.has(identity))throw Error('Duplicate destination');seen.add(identity);const amount=money(number(t.amount,'reinvestment estimate'));if(amount<=0)throw Error('Reinvestment amount must be positive');const allocation=text(t.allocation||'retain');if(!['retain','general','goal'].includes(allocation))throw Error('Invalid destination allocation');const targetGoalId=allocation==='goal'?text(t.goalId):'';if(allocation==='goal'&&!goals.some(g=>g.id===targetGoalId))throw Error('Select an investor-owned destination goal');return {kind,investmentId:kind==='existing'?investmentId:'',name,amount,allocation,goalId:targetGoalId};});
+ if(money(destinations.reduce((n,t)=>n+t.amount,0))!==reinvestmentAmount)throw Error('Destination amounts must match planned reinvestment');
+ return {purposeId:purpose.id,purpose:purpose.label,remarks,goalId,destination,externalAmount,reinvestmentAmount,targets:destinations};
+}
+export function assertExternalExecution(plan){if(plan.destination&&plan.destination!=='external')throw Error('Reallocation is planning-only in this release. Do not record it as an external withdrawal.');}
+export function withdrawalTotals(plans){const active=plans.filter(p=>['requested','approved','partially_executed','awaiting_reinvestment'].includes(p.status));return {open:active.length,remaining:money(active.reduce((n,p)=>n+Math.max(0,p.amount-p.executedAmount),0)),plannedInternal:money(active.reduce((n,p)=>n+Math.max(0,(p.reinvestmentAmount||0)-(p.reinvested||0)),0)),executedExternal:money(plans.reduce((n,p)=>n+(!p.destination||p.destination==='external'?(p.executedAmount||0):(p.externalExecuted||0)),0)),pendingReinvestment:money(plans.reduce((n,p)=>n+Math.max(0,(p.internalReceived||0)-(p.reinvested||0)),0))};}

@@ -1,0 +1,8 @@
+FINANCIAL CORE 1.4.9.1
+PASS 204 / 204 automated Financial Core tests (196 retained + 8 legacy compatibility tests).
+PASS FC148, FC149 and FC1491 actual service code / mocked persistence fixtures.
+FC1491 service fixture: pre-hotfix stored catalog; 13-column manual workbook; matched PMS and AIF; newly opened legacy holding; read-only preview; confirmed upload; unchanged holding count; next-date valuation; exact retry; historical product totals; explicit category correction retains holding ID; duplicate rows and unconfirmed capital change rejected.
+PASS original Sujata workbook: cached cells read locally, parser, catalog validation, opening plan and stable identity.
+3 holdings; cost INR 126000.00; value INR 128700.28. No investment dates fabricated.
+PASS Node syntax validation of changed financial-core modules.
+NOT VERIFIED: npm run build fails locally because Next.js dependency is not installed (next: not found). Actual SheetJS integration, live Firebase, browser, and production deployment pending. No live investor data modified.

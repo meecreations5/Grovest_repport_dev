@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {monthlyReview} from '../../src/lib/financial-core/monthly.mjs';
+const v=(date,value,kind='valuation',investmentId='a',recordedAt=date)=>({date,value,kind,investmentId,investorId:'i',recordedAt});
+const t=(date,type,amount,investmentId='a')=>({date,type,amount,investmentId,investorId:'i'});
+const review=(valuations,transactions=[],month='2026-12')=>monthlyReview({month,commencement:'2026-12-10',investorId:'i',valuations,transactions});
+test('partial first month uses opening not contribution',()=>{const r=review([v('2026-12-10',100,'opening'),v('2026-12-31',140)],[t('2026-12-15','purchase',30),t('2026-12-20','redemption',10)]);assert.equal(r.start,'2026-12-10');assert.equal(r.valueMovement,20);assert.equal(r.opening,100);assert.equal(r.issues.length,0);});
+test('new purchase is not opening capital',()=>{const r=review([v('2026-12-11',100,'purchase'),v('2026-12-31',120)],[t('2026-12-11','purchase',100)]);assert.equal(r.opening,0);assert.equal(r.valueMovement,20);});
+test('next month requires no previous report',()=>{const r=review([v('2026-12-31',100),v('2027-01-31',105)],[],'2027-01');assert.equal(r.valueMovement,5);});
+test('missing valuation is flagged',()=>assert.ok(review([v('2026-12-10',100,'opening')]).issues.length));
+test('no data is not a verified zero',()=>assert.ok(review([]).issues.length));
+test('older month rejected',()=>assert.throws(()=>review([],[],'2026-11')));
+test('full redemption included at zero balance',()=>{const r=review([v('2026-12-10',100,'opening'),v('2026-12-20',0,'movement')],[t('2026-12-20','redemption',110)]);assert.equal(r.closing,0);assert.equal(r.valueMovement,10);});
+test('always preview only',()=>assert.equal(review([]).publishable,false));

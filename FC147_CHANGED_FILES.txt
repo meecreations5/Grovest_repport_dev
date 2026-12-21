@@ -1,0 +1,17 @@
+FC146_AUTO_LINK_VALIDATION.md
+FC147_CHANGED_FILES.txt
+FC147_VALIDATION.md
+scripts/qa/fc146-auto-link.test.mjs
+scripts/qa/fc147-history.test.mjs
+src/app/api/financial-core/historical-valuations/route.js
+src/app/api/financial-core/route.js
+src/app/api/financial-core/upload-history/route.js
+src/app/api/financial-core/withdrawals/route.js
+src/components/financial-core/AdminWorkspace.js
+src/components/financial-core/BatchStatementUpload.js
+src/components/financial-core/DataCentreHistory.js
+src/components/financial-core/FinancialDataCentre.js
+src/components/financial-core/WithdrawalWorkspace.js
+src/lib/financial-core/historical-valuations.mjs
+src/lib/financial-core/withdrawal.mjs
+src/lib/server/financialCoreService.js

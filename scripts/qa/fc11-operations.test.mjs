@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {position} from '../../src/lib/financial-core/engine.mjs';
+import {classifyUpload,validateCommencement} from '../../src/lib/financial-core/operations.mjs';
+import {reviseSip} from '../../src/lib/financial-core/allocations.mjs';
+const start='2026-12-10';const raw={investorId:'i',source:'manual',product:'Mutual Fund',name:'Fund',provider:'AMC',account:'a',mode:'SIP',date:start,cost:100,value:120,units:10,nav:12};const p=position(raw);
+test('opening is registered without purchase on commencement',()=>assert.equal(classifyUpload(null,p,start).kind,'opening'));
+test('later NAV change is classified as valuation',()=>{const r=classifyUpload({...p,openingDate:start},position({...raw,date:'2026-12-11',nav:13,value:130}),start);assert.equal(r.kind,'valuation');assert.equal(r.position.cost,100);});
+test('later first observed holding is registered without inferred cash flow',()=>{const r=classifyUpload(null,position({...raw,date:'2026-12-11'}),start);assert.equal(r.kind,'opening');assert.equal(r.position.openingDate,'2026-12-11');});
+test('unit or cost changes are not inferred as transactions',()=>assert.throws(()=>classifyUpload(p,position({...raw,date:'2026-12-11',units:11,cost:110,value:132}),start),/confirmed transaction/));
+test('future commencement rejected',()=>assert.throws(()=>validateCommencement('2026-12-11',start),/future/));
+test('SIP edit does not change holding or identity',()=>{const old={investmentId:'a',status:'paused',startDate:start,amount:1000,nextDueDate:start};assert.deepEqual(reviseSip(old,{amount:'1500',nextDueDate:'2027-01-10'},start),{...old,amount:1500,nextDueDate:'2027-01-10'});});
+test('stopped SIP cannot be edited',()=>assert.throws(()=>reviseSip({status:'stopped'},{amount:1000,nextDueDate:start},start)));

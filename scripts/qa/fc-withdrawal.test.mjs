@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createPlan,approvePlan,linkRedemption,cancelPlan} from '../../src/lib/financial-core/withdrawal.mjs';
+const holding={id:'h',investorId:'i',value:100};const raw={investmentId:'h',investorId:'i',amount:80,plannedDate:'2026-12-11',purpose:'Goal'};const plan=()=>createPlan(raw,holding,'2026-12-10');const approved=()=>approvePlan(plan(),{consentMethod:'email',evidence:'Confirmation ref',consentDate:'2026-12-10',attested:true},'2026-12-10');const tr={type:'redemption',investmentId:'h',investorId:'i',amount:40,date:'2026-12-11'};
+test('request does not change holding',()=>{assert.equal(plan().executedAmount,0);assert.equal(holding.value,100)});
+test('approval requires evidence',()=>assert.throws(()=>approvePlan(plan(),{},'2026-12-10')));
+test('partial then complete execution',()=>{const p=linkRedemption(approved(),tr,'t1');assert.equal(p.status,'partially_executed');assert.equal(linkRedemption(p,tr,'t2').status,'completed')});
+test('no duplicate link',()=>assert.throws(()=>linkRedemption(linkRedemption(approved(),tr,'t1'),tr,'t1')));
+test('no link before approval',()=>assert.throws(()=>linkRedemption(plan(),tr,'t1')));
+test('wrong investor rejected',()=>assert.throws(()=>linkRedemption(approved(),{...tr,investorId:'other'},'t1')));
+test('cancel remaining preserves executed amount',()=>{const p=cancelPlan(linkRedemption(approved(),tr,'t1'));assert.equal(p.executedAmount,40);assert.equal(p.status,'partially_executed_closed')});
+test('no excess redemption',()=>assert.throws(()=>linkRedemption(approved(),{...tr,amount:81},'t1')));

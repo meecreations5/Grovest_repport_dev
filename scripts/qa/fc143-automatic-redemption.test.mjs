@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {applyMovement,registerPurchase,position} from '../../src/lib/financial-core/engine.mjs';
+const d='2026-12-10';
+const h={id:'a',investorId:'i',product:'Mutual Fund',cost:33000,units:300,nav:140,value:42000,date:d,mode:'Both',entries:[{date:'2026-01-10',amount:10000,units:100,purchaseNav:100},{date:'2026-02-10',amount:12000,units:100,purchaseNav:120},{date:'2026-03-10',amount:11000,units:100,purchaseNav:110}]};
+const m={type:'redemption',automatic:true,date:d,amount:21000,externalRef:'r1'};
+test('same-day NAV and FIFO calculated automatically',()=>{const r=applyMovement(h,m,d);assert.equal(r.next.units,150);assert.equal(r.next.cost,17000);assert.equal(r.next.value,21000);assert.equal(r.transaction.realisedGainBeforeCharges,5000);assert.equal(r.transaction.redemptionNav,140);assert.equal(r.next.entries.length,3);assert.equal(r.next.remainingLots.length,2);});
+test('second redemption uses remaining lots',()=>{const a=applyMovement(h,m,d);const b=applyMovement(a.next,{...m,amount:7000,externalRef:'r2'},d);assert.equal(b.next.cost,11000);assert.equal(b.next.units,100);});
+test('missing dated NAV and inconsistent proceeds rejected',()=>{assert.throws(()=>applyMovement(h,{...m,date:'2026-12-11'},d),/NAV/);assert.throws(()=>applyMovement(h,{...m,units:100},d),/proceeds/);});
+test('partial unknown cost requires provider cost and no false FIFO',()=>{const incomplete={...h,entries:[]};assert.throws(()=>applyMovement(incomplete,m,d),/released cost/);assert.equal(applyMovement(incomplete,{...m,costReleased:16000},d).next.cost,17000);});
+test('full confirmed redemption releases all cost',()=>{const r=applyMovement(h,{...m,full:true,amount:42000},d);assert.equal(r.next.cost,0);assert.equal(r.next.units,0);assert.equal(r.next.value,0);});
+test('value-based full redemption requires confirmed zero remaining value',()=>{const p={...h,product:'PMS',units:null,nav:null,entries:[]};assert.throws(()=>applyMovement(p,{...m,full:true},d),/zero/);assert.equal(applyMovement(p,{...m,full:true,value:0},d).next.cost,0);});
+test('new confirmed manual purchase provides a lot for later partial redemption',()=>{const p=position({investorId:'i',source:'manual',product:'Mutual Fund',name:'Fund',provider:'AMC',account:'Folio',mode:'Lump Sum',date:d,cost:10000,value:10000,units:100,nav:100});const a=registerPurchase(null,p,{date:d,amount:10000,externalRef:'p'},d);const r=applyMovement(a.next,{...m,amount:5000},d);assert.equal(r.next.cost,5000);});
+test('stock execution requires actual trade price rather than same-day valuation price',()=>{assert.throws(()=>applyMovement({...h,product:'Delivery Stocks'},m,d),/NAV/);});

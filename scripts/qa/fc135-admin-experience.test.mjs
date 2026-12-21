@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {schemeGroups,completeWealthHistory} from '../../src/lib/financial-core/admin-experience.mjs';
+import {validateAllocations} from '../../src/lib/financial-core/allocations.mjs';
+const holding={source:'manual',product:'Mutual Fund',units:10,code:'INF843K01013',name:'Fund'};
+test('scheme NAV groups use exact ISIN, only manual mutual funds with positive units',()=>{const rows=[{...holding,id:'a'},{...holding,id:'b',code:'inf843k01013'},{...holding,id:'c',source:'fundbazaar'},{...holding,id:'d',product:'PMS'},{...holding,id:'e',code:''},{...holding,id:'f',units:0},{...holding,id:'g',code:'INF843K01014'}];assert.deepEqual(schemeGroups(rows).map(g=>g.holdings.map(p=>p.id)),[['a','b']]);});
+test('complete history excludes incomplete dates and uses latest same-day record',()=>{const holdings=[{id:'a',openingDate:'2026-12-10'},{id:'b',openingDate:'2026-12-11'}];const r=(investmentId,date,cost,value,recordedAt='1')=>({investmentId,date,cost,value,recordedAt});assert.deepEqual(completeWealthHistory(holdings,[r('a','2026-12-09',100,100),r('a','2026-12-10',100,110),r('a','2026-12-11',100,115),r('a','2026-12-12',100,120),r('a','2026-12-12',100,125,'2'),r('b','2026-12-12',50,55)]),[{date:'2026-12-10',cost:100,value:110},{date:'2026-12-12',cost:150,value:180}]);});
+test('unknown opening dates suppress potentially misleading overall history',()=>{assert.deepEqual(completeWealthHistory([{id:'a'}],[{investmentId:'a',date:'2026-12-10',value:10,cost:10}]),[]);});
+test('initial goal allocation permits one owned goal or General Wealth only',()=>{const goals=[{id:'g',name:'Home'}];assert.deepEqual(validateAllocations([{goalId:'g',percentage:100}],goals),[{goalId:'g',goalName:'Home',percentage:100}]);assert.deepEqual(validateAllocations([],goals),[]);assert.throws(()=>validateAllocations([{goalId:'other',percentage:100}],goals));});

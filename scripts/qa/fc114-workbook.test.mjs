@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readWorkbookTables} from '../../src/lib/financial-core/workbook.mjs';
+import {parseTables} from '../../src/lib/financial-core/import.mjs';
+const headers=['Client','Scheme','ISIN','Nature','Folio No','NAV Date','Pur Amt','Units','Curr NAV','Curr Amt','Tran Type'];
+const row=['TEST INVESTOR','Test &amp; Fund','TESTISIN','EQ','001234','09-Dec-26','100','10','11','110','SIP'];
+const tr=(r,tag='td')=>'<tr>'+r.map(x=>`<${tag}>${x}</${tag}>`).join('');
+test('nested Fundbazaar HTML with omitted table and final row closing tags',()=>{const html='<table><tr><td><table>'+tr(['Summary'])+'</tr></table></td></tr></table ><table>'+tr(headers,'th')+'</tr>'+tr(row.concat(['','','','','','','','','']))+'<div><table>'+tr(['Total'])+'</tr></div>';const tables=readWorkbookTables(Buffer.from(html));const names=parseTables(tables,'fundbazaar',null,{},true);assert.deepEqual(names,['TEST INVESTOR']);const [p]=parseTables(tables,'fundbazaar',null,{'TEST INVESTOR':'test'});assert.equal(p.account,'001234');assert.equal(p.value,110);assert.equal(p.name,'Test & Fund');});
+test('binary workbook delegates to existing XLSX reader',()=>{const b=Buffer.from([0x50,0x4b,3,4]);const mock={read:(input,opts)=>{assert.equal(input,b);assert.equal(opts.type,'buffer');return {SheetNames:['Sheet1'],Sheets:{Sheet1:{}}};},utils:{sheet_to_json:()=>[['a']]}};assert.deepEqual(readWorkbookTables(b,mock),[[['a']]]);});
+test('truncated open row rejected',()=>assert.throws(()=>readWorkbookTables(Buffer.from('<table><tr><td>Incomplete')),/Incomplete HTML row/));

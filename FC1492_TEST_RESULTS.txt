@@ -1,0 +1,12 @@
+GROWVEST FINANCIAL CORE 1.4.9.2
+PASS 226/226 Financial Core automated tests (204 retained + 22 PAN-aware tests).
+PASS FC148, FC149 and FC1491 service fixtures with mocked persistence.
+PASS FC1492 actual upload API and financial service with mocked Firestore and archive storage:
+- Manual binary-reader simulation and Fundbazaar HTML preview + confirmation
+- case/whitespace PAN handling, differing names, PAN-only rows, same names with separate PANs
+- wrong investor selection blocked; authorization enforced
+- stale preview rejected after KYC change; no write before confirmation
+- upload archive, exact repeat recognition, daily valuation updates, no duplicate holdings
+- no raw PAN returned by matching, portfolio rows or investor directory
+PASS Node syntax validation of changed server and pure modules.
+NOT VERIFIED: Production build (Next.js dependency unavailable: next not found), actual binary XLSX execution (SheetJS unavailable), live browser/Firebase/staging. No live records modified.

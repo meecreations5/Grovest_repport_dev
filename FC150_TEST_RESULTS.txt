@@ -1,0 +1,48 @@
+FC 1.5.0 validation — actual command results
+=== Financial Core node:test suite ===
+✔ discover manual names without mapping, with required valuation date (16.758706ms)
+ℹ tests 345
+ℹ suites 0
+ℹ pass 345
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4977.959214
+=== Previous service/API and UI fixture checkpoints ===
+PASS Financial Core service mock: legacy ID preserved, new folio added, operation replay skipped, capital change flagged, existing duplicate blocked.
+PASS FC149 service fixture: atomic plan + transaction + valuation + audit, no-write preview, stale preview rejected, missing consent and cross-investor blocked, reserved plan blocked, exact replay idempotent, changed reference blocked, partial/full and matching subsequent valuation.
+PASS FC1497 correction: super-admin only, preview no-write, stale preview and newer holding/report blocks, audited reversal, same-reference corrected re-record, exact duplicate prevention, voided valuation excluded from history.
+PASS actual financial service on pre-hotfix catalog: old 13-column upload, PMS/AIF preservation, new legacy holding, no-write preview, confirmation, daily valuation history, explicit classification, duplicate and capital-change protection.
+PASS actual Financial Core upload API + service on mock storage/Firestore: PAN-only private server matching, Manual and Fundbazaar preview-confirm, wrong selection and unauthorized blocked, archive, duplicate prevention, daily date history, separate same-name identities, stale KYC preview rejected, GET directory privacy.
+PASS actual Financial Core upload API + service on mock storage/Firestore: PAN-only private server matching, Manual and Fundbazaar preview-confirm, wrong selection and unauthorized blocked, archive, duplicate prevention, daily date history, separate same-name identities, stale KYC preview rejected, GET directory privacy.
+PASS FC1493 API: mathematical errors blocked, suspicious valid rows require exact warning acknowledgement, no write/archive before review, values preserved, warning review audited, short-term valuation anomaly protected, transaction safeguards retained.
+PASS FC14961 API: explicit date suggestion, no writes before confirmation, wrong date and stale hash blocked, exact confirmation/duplicate, manual override, none/conflict/mapping/validation failures, Fundbazaar unchanged, admin-only.
+PASS actual wealth API: strict dates retained, 10–18 observation timeline, latest as-of totals identical to data centre, scoped read-only access, no writes, no-cache, role/ID/limit safeguards.
+PASS FC1496 JSX fixture: six live financial cards, all 12 profile tabs, report navigation, admin/advisor permissions, manual actions, holding history, persistent batch queue across tabs, one eligible explicit confirm, failed/saved exclusion, statement date handling, file-detail drawer, as-of chart, exact-date detail filter and dashed carried valuations.
+PASS FC14961 JSX fixture: pending count opens exact investor/source details and profile link; ready/saved change summary; date suggestion on preview and exact confirm; validation error preserves suggestion; date edit invalidates preview; one historical chart with detail-only exact-date filter and coverage indicators.
+PASS FC14962 JSX fixture: empty and queued layouts; source switch and date; template action; archive valuation/upload separation and history link; multiple file selection and mixed-source drag/drop read-only preview; ready/review/failed/completed filters, remove/clear, disabled busy/commencement states and explicit confirmation retained.
+PASS FC14962 queue capacity and review safeguards: 30-file limit, unacknowledged warnings remain blocked, reviewed warnings eligible.
+PASS FC1497 JSX fixture: amount-first entry, conditional evidence fields, individual and combined readiness, explicit preview/confirm payload, optional future plan, approval consent, completed/open views and dashboard.
+PASS FC14971 JSX fixture: amount-first multi-picker, independent row amounts, allocation and actual preview safeguards, exact multi-confirm, partial retry, duplicate blocked, planned gross target and original correction flow.
+=== New monthly service fixture ===
+PASS actual monthly service: preview, authorization, stale evidence, approval, PDF failure, duplicate publish/notification, immutable revision, legacy visibility and scoped PDF
+=== New monthly API fixture ===
+PASS actual monthly API: role checks, partial bulk results, scoped PDF, draft PDF admin gate, binary/cache headers and current investor list
+=== Actual branded PDF fixture ===
+PASS actual branded PDF: 7 pages; 4228167 bytes; 23 holdings, Indian currency, long note
+=== JSX compilation ===
+PASS JSX src/components/financial-core/MonthlyReviewWorkspace.js
+PASS JSX src/components/financial-core/MonthlyReportDetail.js
+PASS JSX src/components/investors/InvestorDetailClient.js
+PASS JSX src/app/(portal)/reports/[reportId]/page.js
+PASS JSX src/app/(portal)/reports/[reportId]/edit/page.js
+PASS JSX src/app/(portal)/reports/bulk/page.js
+PASS JSX src/app/investor/reports/page.js
+PASS JSX src/app/investor/reports/[reportId]/page.js
+=== Offline npm install ===
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/scheduler failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /home/agent/.npm/_logs/2026-12-21T03_47_47_878Z-debug-0.log
+Production Next.js build, live Firebase, live browser and notification delivery were not verified.

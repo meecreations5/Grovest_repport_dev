@@ -1,0 +1,8 @@
+# FC1/FC2 incremental closure candidate — NOT deployable
+Baseline: GrowVest_FC2_Development_Source(1).zip. No live Firebase operations performed.
+
+Changes: distinct confirmed new-investment purchase operation (requires external reference, matching purchase amount/cost, date and existing commencement), actual opening valuation date, new manual purchase UI, restrict file uploads to opening/valuation. Investor app-data dashboard now reads fc_investments only, with no old snapshot fallback; suppress stale cached profile totals and old goal balances. Report list reads fc_monthly_reports; report detail publication remains unavailable until FC5. Dashboard historical trends, SIP, goal allocation and performance integration remain incomplete. Deny client reads on 21 retired financial collections in candidate rules; do not deploy these until every dependent client path is replaced. Existing server/Admin SDK paths are not blocked by rules.
+
+Validation: node --test scripts/qa/fc2-engine.test.mjs: 21 passed. Node syntax checks on engine-facing API/service and app-data route passed. npm ci --offline failed: missing scheduler cache. JSX, full production build, rules emulator, actual XLS/XLSX API and integration tests not verified. No composite index required for new equality-only query; full index cleanup remains pending.
+
+Outstanding: remaining portfolioService subscriptions, portfolio investor-view API, CRM fulfilment evidence schema and SIP, lifecycle/action services, other report delivery paths, legacy rules/index retirement, permission checks, cross-source identity and complete end-to-end testing. Do not deploy code/rules or upload real financial data. This is an incremental candidate, not FC1/FC2 completion.

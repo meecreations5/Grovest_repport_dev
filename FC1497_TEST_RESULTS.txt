@@ -1,0 +1,35 @@
+FC1497 automated verification
+✔ discover manual names without mapping, with required valuation date (2.20915ms)
+ℹ tests 303
+ℹ suites 0
+ℹ pass 303
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1880.411891
+=== fc148-service-fixture
+PASS Financial Core service mock: legacy ID preserved, new folio added, operation replay skipped, capital change flagged, existing duplicate blocked.
+=== fc149-service-fixture
+PASS FC149 service fixture: atomic plan + transaction + valuation + audit, no-write preview, stale preview rejected, missing consent and cross-investor blocked, reserved plan blocked, exact replay idempotent, changed reference blocked, partial/full and matching subsequent valuation.
+PASS FC1497 correction: super-admin only, preview no-write, stale preview and newer holding/report blocks, audited reversal, same-reference corrected re-record, exact duplicate prevention, voided valuation excluded from history.
+=== fc1491-service-fixture
+PASS actual financial service on pre-hotfix catalog: old 13-column upload, PMS/AIF preservation, new legacy holding, no-write preview, confirmation, daily valuation history, explicit classification, duplicate and capital-change protection.
+=== fc1492-api-fixture
+PASS actual Financial Core upload API + service on mock storage/Firestore: PAN-only private server matching, Manual and Fundbazaar preview-confirm, wrong selection and unauthorized blocked, archive, duplicate prevention, daily date history, separate same-name identities, stale KYC preview rejected, GET directory privacy.
+=== fc1493-api-fixture
+PASS actual Financial Core upload API + service on mock storage/Firestore: PAN-only private server matching, Manual and Fundbazaar preview-confirm, wrong selection and unauthorized blocked, archive, duplicate prevention, daily date history, separate same-name identities, stale KYC preview rejected, GET directory privacy.
+PASS FC1493 API: mathematical errors blocked, suspicious valid rows require exact warning acknowledgement, no write/archive before review, values preserved, warning review audited, short-term valuation anomaly protected, transaction safeguards retained.
+PASS FC14961 API: explicit date suggestion, no writes before confirmation, wrong date and stale hash blocked, exact confirmation/duplicate, manual override, none/conflict/mapping/validation failures, Fundbazaar unchanged, admin-only.
+=== fc1495-wealth-api-fixture
+PASS actual wealth API: strict dates retained, 10–18 observation timeline, latest as-of totals identical to data centre, scoped read-only access, no writes, no-cache, role/ID/limit safeguards.
+=== fc1496-ui-fixture
+PASS FC1496 JSX fixture: six live financial cards, all 12 profile tabs, report navigation, admin/advisor permissions, manual actions, holding history, persistent batch queue across tabs, one eligible explicit confirm, failed/saved exclusion, statement date handling, file-detail drawer, as-of chart, exact-date detail filter and dashed carried valuations.
+PASS FC14961 JSX fixture: pending count opens exact investor/source details and profile link; ready/saved change summary; date suggestion on preview and exact confirm; validation error preserves suggestion; date edit invalidates preview; one historical chart with detail-only exact-date filter and coverage indicators.
+PASS FC14962 JSX fixture: empty and queued layouts; source switch and date; template action; archive valuation/upload separation and history link; multiple file selection and mixed-source drag/drop read-only preview; ready/review/failed/completed filters, remove/clear, disabled busy/commencement states and explicit confirmation retained.
+PASS FC14962 queue capacity and review safeguards: 30-file limit, unacknowledged warnings remain blocked, reviewed warnings eligible.
+=== fc1497-ui-fixture
+PASS FC1497 JSX fixture: amount-first entry, conditional evidence fields, individual and combined readiness, explicit preview/confirm payload, optional future plan, approval consent, completed/open views and dashboard.
+Changed component JS/JSX syntax: PASS
+Production build: NOT RUN SUCCESSFULLY — next executable missing (no project dependencies).
+Live Firebase/browser/Excel download: not tested.

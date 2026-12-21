@@ -1,0 +1,42 @@
+{
+  "name": "growvest-investor-report-tool",
+  "version": "0.34.35",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "firebase:deploy": "firebase deploy --only firestore:rules,firestore:indexes,storage,functions",
+    "firebase:deploy:push": "firebase deploy --only functions:sendInvestorPushNotification",
+    "qa:crm": "node --no-warnings scripts/qa/crm-existing-investor-fixture.mjs",
+    "qa:env": "node scripts/qa/environment-preflight.mjs",
+    "qa:env:strict": "node scripts/qa/environment-preflight.mjs --strict",
+    "qa:pdf-encoding": "node scripts/qa/report-pdf-encoding-fixture.mjs",
+    "qa:stabilization": "node --no-warnings --experimental-vm-modules scripts/qa/stabilization-financial-access-fixture.mjs && node --no-warnings --experimental-vm-modules scripts/qa/stabilization-reminder-fixture.mjs && node --no-warnings --experimental-vm-modules scripts/qa/stabilization-report-delivery-fixture.mjs",
+    "qa:stage2a": "node --no-warnings --experimental-vm-modules scripts/qa/stage2a-role-security-fixture.mjs && node --no-warnings --experimental-vm-modules scripts/qa/stage2a-referral-flow-fixture.mjs",
+    "qa:stage2bd": "node --no-warnings --experimental-vm-modules scripts/qa/stage2bd-business-lifecycle-fixture.mjs && node --no-warnings --experimental-vm-modules scripts/qa/stage2bd-coordination-fixture.mjs",
+    "qa:stage2e": "node --no-warnings --experimental-vm-modules scripts/qa/stage2e-safety-fixture.mjs && node --no-warnings --experimental-vm-modules scripts/qa/stage2e-proposal-api-fixture.mjs",
+    "qa:stage2f": "node --no-warnings --experimental-vm-modules scripts/qa/stage2f-experience-withdrawals-fixture.mjs"
+  },
+  "dependencies": {
+    "@tailwindcss/postcss": "^4.3.0",
+    "firebase": "^12.2.1",
+    "lucide-react": "^0.468.0",
+    "next": "^16.2.10",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.4.3",
+    "firebase-admin": "^13.4.0",
+    "nodemailer": "^7.0.5",
+    "pdf-lib": "^1.17.1",
+    "@fontsource/league-spartan": "^5.3.0",
+    "@fontsource/open-sauce-one": "^5.3.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-config-next": "^16.2.10",
+    "tailwindcss": "^4.3.0"
+  }
+}

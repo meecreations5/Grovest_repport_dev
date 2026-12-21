@@ -1,0 +1,8 @@
+GrowVest FC1495 local QA
+PASS node --test scripts/qa/fc*.test.mjs: 277 passed, 0 failed, 0 skipped.
+16 new tests include 10–18 December synthetic valuation scenario, strict 11/12 date preservation, same historical value aggregation, missing/unknown date evidence, same-day latest record, sparse multi-year observations, orphan/foreign valuation exclusion, cash counted once, carry/missing chart segments, active investor update coverage, read-only upload preview parameters, mixed queue statuses, per-file acknowledgement, explicit mapping, stale preview invalidation, duplicate/terminal statuses and confirmation eligibility.
+PASS fc148-service-fixture, fc149-service-fixture, fc1491-service-fixture, fc1492-api-fixture, fc1493-api-fixture.
+PASS fc1495-wealth-api-fixture: actual wealth-history route + historical-valuations route against scoped read-only mock data. Strict 11/12, 10–18 as-of history, exact matching historical aggregation, no writes, access/ID/limit checks.
+PASS JSX parsed: 26 component/API/page files.
+PASS archive integrity and previous financial engine/API/service byte checks, except the read-only historical aggregation refactor.
+npm run build attempted; next: not found, dependencies unavailable. Browser and live Firebase UAT pending. No actual Suraj Test records accessed or modified.

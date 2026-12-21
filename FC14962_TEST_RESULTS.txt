@@ -1,0 +1,8 @@
+GrowVest FC14962 local QA
+PASS node --test scripts/qa/fc*.test.mjs: 294 passed, 0 failed, 0 skipped.
+PASS six service/API fixture runs: fc148-service-fixture, fc149-service-fixture, fc1491-service-fixture, fc1492-api-fixture, fc1493-api-fixture, fc1495-wealth-api-fixture.
+PASS existing/extended fc1496-ui-fixture.mjs: original profile, roles, tabs, pending drawer, date suggestion/confirmation, strict/as-of history, file details, source and date controls, template action, separate archive dates, history navigation, multiple selection, mixed-source drag/drop, automatic read-only preview, filters, remove/clear, busy/commencement guards, queue cap and warning review.
+PASS comparison: 99 previous archive entries byte-identical; changes limited to 3 presentation source files and 1 extended QA fixture. Entire upload state/request/add/preview/confirmation block identical.
+NOT RUN full Next.js production build: attempted, next not installed.
+NOT RUN actual browser rendering: Chromium executable unavailable, attempted smoke launch failed. Responsive/dark visual verification, real XLSX dependencies and live staging UAT remain pending.
+No live data or financial logic modified.

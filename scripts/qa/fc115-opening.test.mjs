@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {position} from '../../src/lib/financial-core/engine.mjs';
+import {classifyUpload} from '../../src/lib/financial-core/operations.mjs';
+import {monthlyReview} from '../../src/lib/financial-core/monthly.mjs';
+const start='2026-12-10';
+const row=position({investorId:'i',source:'fundbazaar',product:'Mutual Fund',name:'Fund',provider:'AMC',account:'a',mode:'SIP',date:'2026-12-09',cost:18000,value:19002.69});
+test('previous market day registers opening only, preserves NAV date',()=>{const r=classifyUpload(null,row,start);assert.equal(r.kind,'opening');assert.equal(r.position.date,row.date);assert.equal(r.position.openingDate,start);});
+test('subsequent valuation updates same investment',()=>{const p=classifyUpload(null,row,start).position;assert.equal(classifyUpload(p,{...row,date:start,value:19100},start).kind,'valuation');});
+test('opening does not become monthly contribution',()=>{const p=classifyUpload(null,row,start).position;const r=monthlyReview({month:'2026-12',commencement:start,investorId:'i',valuations:[{...p,investmentId:p.id,kind:'opening'},{...p,investmentId:p.id,date:'2026-12-31',value:20000,kind:'valuation'}],transactions:[]});assert.equal(r.opening,19002.69);assert.equal(r.contributions,0);assert.equal(r.closing,20000);});
+test('later holding is registered at actual first observed date',()=>assert.equal(classifyUpload(null,{...row,date:'2026-12-11'},start).position.openingDate,'2026-12-11'));
