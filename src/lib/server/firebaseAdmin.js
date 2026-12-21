@@ -5,13 +5,19 @@ import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { getMessaging } from "firebase-admin/messaging";
 
+function configuredStorageBucket() {
+  return process.env.FIREBASE_ADMIN_STORAGE_BUCKET?.trim()
+    || process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET?.trim()
+    || undefined;
+}
+
 function createAdminApp() {
   if (getApps().length) return getApps()[0];
 
   const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
   const clientEmail = process.env.FIREBASE_ADMIN_CLIENT_EMAIL;
   const privateKey = process.env.FIREBASE_ADMIN_PRIVATE_KEY?.replace(/\\n/g, "\n");
-  const storageBucket = process.env.FIREBASE_ADMIN_STORAGE_BUCKET || process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET;
+  const storageBucket = configuredStorageBucket();
 
   if (projectId && clientEmail && privateKey) {
     return initializeApp({
@@ -34,7 +40,31 @@ export const adminAppCheck = getAppCheck(adminApp);
 export const adminDb = getFirestore(adminApp);
 export const adminStorage = getStorage(adminApp);
 export const adminMessaging = getMessaging(adminApp);
-export const adminBucket = adminStorage.bucket();
+// Next.js imports this module while collecting page data (including /_not-found
+// through the branding layout). Storage is not needed for those imports.
+// Resolve the actual bucket only when an authenticated server workflow uses it.
+export function getAdminBucket() {
+  const name = String(adminApp.options?.storageBucket || configuredStorageBucket() || "").trim();
+  if (!name || !/^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/.test(name)) {
+    throw new AppRequestError("Firebase Storage is not configured. Ask the administrator to check the Storage bucket settings.", 503, "storage_bucket_unconfigured");
+  }
+  try {
+    return adminStorage.bucket(name);
+  } catch (error) {
+    if (error?.code === "storage/invalid-argument") {
+      throw new AppRequestError("Firebase Storage bucket configuration is invalid. Ask the administrator to check the Storage bucket settings.", 503, "storage_bucket_invalid");
+    }
+    throw error;
+  }
+}
+
+// Existing protected PDF, document and original-statement callers use file().
+// Do not create a bucket or perform Storage operations at module import time.
+export const adminBucket = Object.freeze({
+  file(...args) {
+    return getAdminBucket().file(...args);
+  }
+});
 
 export class AppRequestError extends Error {
   constructor(message, statusCode = 500, code = "app_request_error") {

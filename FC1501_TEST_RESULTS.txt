@@ -1,0 +1,78 @@
+FC1501 actual validation logs
+=== Existing Financial Core tests ===
+✔ discover manual names without mapping, with required valuation date (5.703627ms)
+ℹ tests 345
+ℹ suites 0
+ℹ pass 345
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1644.005534
+=== New storage initialization fixture ===
+(node:30) ExperimentalWarning: VM Modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ build collection/branding import without a Storage bucket never selects a bucket (7.186948ms)
+✔ explicit admin bucket takes precedence and is resolved only when file accessed (3.835802ms)
+✔ falls back to actual public bucket and treats whitespace admin variable as absent (3.176393ms)
+✔ malformed bucket does not break imports, fails closed at runtime (2.89919ms)
+✔ existing initialized Admin app keeps its configured bucket (2.811378ms)
+✔ existing Admin app without bucket uses explicit configured value on demand (2.993698ms)
+✔ SDK bucket validation error is translated to 503 only when Storage is needed (4.099069ms)
+✔ unrelated SDK errors are not swallowed (2.295398ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 238.994887
+=== Mock service/API fixture results ===
+=== scripts/qa/fc1492-api-fixture.mjs ===
+[financial-core] Authentication Error  Infrastructure error (details withheld)
+[financial-core] Financial preview Error  Validation failed
+PASS actual Financial Core upload API + service on mock storage/Firestore: PAN-only private server matching, Manual and Fundbazaar preview-confirm, wrong selection and unauthorized blocked, archive, duplicate prevention, daily date history, separate same-name identities, stale KYC preview rejected, GET directory privacy.
+=== scripts/qa/fc1493-api-fixture.mjs ===
+[financial-core] Authentication Error  Infrastructure error (details withheld)
+[financial-core] Financial preview Error  Validation failed
+PASS actual Financial Core upload API + service on mock storage/Firestore: PAN-only private server matching, Manual and Fundbazaar preview-confirm, wrong selection and unauthorized blocked, archive, duplicate prevention, daily date history, separate same-name identities, stale KYC preview rejected, GET directory privacy.
+[financial-core] Financial preview Error  Validation failed
+PASS FC1493 API: mathematical errors blocked, suspicious valid rows require exact warning acknowledgement, no write/archive before review, values preserved, warning review audited, short-term valuation anomaly protected, transaction safeguards retained.
+[financial-core] Financial preview Error  Validation failed
+[financial-core] Authentication Error  Infrastructure error (details withheld)
+PASS FC14961 API: explicit date suggestion, no writes before confirmation, wrong date and stale hash blocked, exact confirmation/duplicate, manual override, none/conflict/mapping/validation failures, Fundbazaar unchanged, admin-only.
+=== scripts/qa/fc150-api-fixture.mjs ===
+PASS actual monthly API: role checks, partial bulk results, scoped PDF, draft PDF admin gate, binary/cache headers and current investor list
+=== scripts/qa/fc150-service-fixture.mjs ===
+PASS actual monthly service: preview, authorization, stale evidence, approval, PDF failure, duplicate publish/notification, immutable revision, legacy visibility and scoped PDF
+=== scripts/qa/stage2e-proposal-api-fixture.mjs ===
+Stage 2E proposal API mocked lifecycle: 22/22 passed (offline)
+=== scripts/qa/stabilization-report-delivery-fixture.mjs ===
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+410 !== 200
+
+    at file:///workspace/scratch/173587453dd3/source/Dev/scripts/qa/stabilization-report-delivery-fixture.mjs:52:60
+    at check (file:///workspace/scratch/173587453dd3/source/Dev/scripts/qa/stabilization-report-delivery-fixture.mjs:50:37)
+    at file:///workspace/scratch/173587453dd3/source/Dev/scripts/qa/stabilization-report-delivery-fixture.mjs:52:1 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 410,
+  expected: 200,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.24.0
+=== Offline npm install ===
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+npm error code ENOTCACHED
+npm error request to https://registry.npmjs.org/scheduler failed: cache mode is 'only-if-cached' but no cached response is available.
+npm error A complete log of this run can be found in: /home/agent/.npm/_logs/2026-12-21T11_40_01_643Z-debug-0.log
+Node syntax checks: PASS on firebaseAdmin.js, Financial Core route.js, upload-history route.js.
+Legacy report-delivery fixture fails on the unchanged retired endpoint (410 vs 200).

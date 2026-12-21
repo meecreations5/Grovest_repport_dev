@@ -3,7 +3,7 @@ import {normalizeClassification} from '@/lib/financial-core/classification.mjs';
 import {cashBalance} from '@/lib/financial-core/reallocation.mjs';
 import {DEFAULT_CATALOG,validateCatalog} from '@/lib/financial-core/catalog.mjs';
 import { NextResponse } from 'next/server';
-import { verifyStaffRequest, AppRequestError, appRequestErrorStatus, adminStorage } from '@/lib/server/firebaseAdmin';
+import { verifyStaffRequest, AppRequestError, appRequestErrorStatus, adminBucket } from '@/lib/server/firebaseAdmin';
 import { getFinancialCoreDb, FC_COLLECTIONS as C } from '@/lib/server/financialCoreDb';
 import { commitFinancialCore } from '@/lib/server/financialCoreService';
 import { matchStatementInvestors } from '@/lib/financial-core/matching.mjs';
@@ -54,7 +54,7 @@ export async function POST(request){
    requireFinancialWarningReview(validation,form.get('acknowledgeWarnings')==='true');
    const validationReview=validation.warningCount?{warningCount:validation.warningCount,codes:[...new Set(validation.warnings.map(w=>w.code))]}:null;
    stage='Original statement archive';const path=`financial-core-statements/${preview.operationId}/${sha256}`;const name=String(file.name||'statement.xls').replace(/[\x00-\x1f\x7f/\\]/g,'_').slice(0,200);if(!/\.xlsx?$/i.test(name))throw Error('Select an XLS or XLSX file');
-   const object=adminStorage.bucket().file(path);try{await object.save(bytes,{resumable:false,metadata:{contentType:'application/octet-stream',cacheControl:'private, no-store'},preconditionOpts:{ifGenerationMatch:0}});}catch(e){if(Number(e.code)!==412)throw e;}
+   const object=adminBucket.file(path);try{await object.save(bytes,{resumable:false,metadata:{contentType:'application/octet-stream',cacheControl:'private, no-store'},preconditionOpts:{ifGenerationMatch:0}});}catch(e){if(Number(e.code)!==412)throw e;}
    stage='Financial confirmation';return NextResponse.json(await commitFinancialCore(actor,{...body,previewId:preview.previewId},false,{operationId:preview.operationId,name,path,sha256,size:bytes.length,...(validationReview?{validationReview}:{})}));
   }
   stage='Financial request';body=await request.json();if(body.kind==='auto'&&body.preview!==true)throw Error('Confirm the original statement using the file upload screen');stage=body.preview===true?'Financial preview':'Financial confirmation';return NextResponse.json(await commitFinancialCore(actor,body,body.preview===true));

@@ -1,0 +1,9 @@
+src/lib/server/firebaseAdmin.js
+src/app/api/financial-core/route.js
+src/app/api/financial-core/upload-history/route.js
+scripts/qa/fc1492-api-fixture.mjs
+scripts/qa/fc1493-api-fixture.mjs
+scripts/qa/fc1501-storage-initialisation-fixture.mjs
+FC1501_BUILD_HOTFIX.md
+FC1501_TEST_RESULTS.txt
+FC1501_CHANGED_FILES.txt

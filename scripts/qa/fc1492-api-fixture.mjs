@@ -40,7 +40,7 @@ let currentTables;
 await route.link(async spec=>{
  let exports;
  if(spec==='next/server')exports={NextResponse:{json:(body,options)=>({body,status:options?.status||200})}};
- else if(spec==='@/lib/server/firebaseAdmin')exports={verifyStaffRequest:async request=>({uid:'qa',role:request.role||'admin'}),AppRequestError,appRequestErrorStatus:(e,fallback=400)=>e.status||fallback,adminStorage:{bucket:()=>({file:path=>({save:async bytes=>{archives.set(path,Buffer.from(bytes));}})})}};
+ else if(spec==='@/lib/server/firebaseAdmin')exports={verifyStaffRequest:async request=>({uid:'qa',role:request.role||'admin'}),AppRequestError,appRequestErrorStatus:(e,fallback=400)=>e.status||fallback,adminBucket:{file:path=>({save:async bytes=>{archives.set(path,Buffer.from(bytes));}})}};
  else if(spec==='@/lib/server/financialCoreDb')exports={FC_COLLECTIONS:C,getFinancialCoreDb:()=>db};
  else if(spec==='@/lib/server/financialCoreService')exports={commitFinancialCore:commit};
  else if(spec==='xlsx')exports={read:()=>({SheetNames:['Sheet1'],Sheets:{Sheet1:{}}}),utils:{sheet_to_json:()=>currentTables[0]}};
